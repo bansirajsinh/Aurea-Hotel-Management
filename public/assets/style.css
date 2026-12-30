@@ -48,7 +48,7 @@ header{position:relative;z-index:6;background:#fffefa}
 .brand small{display:block;text-transform:uppercase;letter-spacing:.3em;font:600 9px/1.6 DM,sans-serif;letter-spacing:.29em;color:inherit}
 .header nav{align-self:stretch;gap:clamp(20px,2.35vw,42px);white-space:nowrap}
 .header nav a,.my-link,.sign{font-size:14px;font-weight:550}
-.header nav a{display:grid;place-items:center;position:relative}
+.header nav a{display:grid;place-items:center;position:relative;align-self:stretch}
 .header nav a:after{content:'';position:absolute;bottom:21px;left:0;width:0;height:2px;background:#b68746;transition:width .24s}
 .header nav a:hover:after,.header nav a[aria-current]:after{width:100%}
 .header nav a[aria-current]{color:var(--teal)}
@@ -195,3 +195,19 @@ td small{display:block}
 .message{margin-bottom:14px}
 .message .line{border:0;padding:0}
 .message p{white-space:pre-wrap}
+.toolbar input[aria-label="Search reservations"]{flex:1;max-width:460px}
+.calendar :is(th,td){text-align:center;padding:6px;min-width:114px;height:59px;color:var(--muted)}
+.calendar th:first-child{position:sticky;left:0;min-width:72px;color:var(--ink)}
+.week,.legend{display:flex;align-items:center;justify-content:flex-start;gap:12px}
+.week>*{width:auto}
+.week .round{width:36px}
+.legend{margin-top:18px;flex-wrap:wrap;font-size:13px}
+.block{background:#f4e8d3;color:#714712;padding:5px 9px;border-radius:7px}
+.block.in-house{background:#d7efe5;color:#155c49}
+.block:hover{box-shadow:inset 0 0 0 1px currentColor}
+button.block{width:100%;text-overflow:ellipsis;max-width:130px;overflow:hidden}
+.block small{color:inherit;font-size:11px}
+.header .favourites{display:grid;place-items:center;color:var(--teal)}
+.favourites.filled .ico{fill:#a35541;color:#a35541}
+.result-summary{flex-wrap:wrap}
+.result-summary select{padding:8px 12px;font-size:14px}

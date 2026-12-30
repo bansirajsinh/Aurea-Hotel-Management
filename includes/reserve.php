@@ -66,6 +66,7 @@ function reserve(array $user): array {
     $d=requestDetails();
     $code=field('offer',24);
     $notes=field('notes',500,false);
+    ensure($d['kind']!=='transfers' || $notes!=='','Enter pickup details for your airport transfer.');
     $staff=$user['role']==='staff';
     $name=$staff ? field('guest',100) : $user['name'];
     $email=$staff ? emailField() : $user['email'];

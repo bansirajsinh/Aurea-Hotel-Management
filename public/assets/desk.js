@@ -1,6 +1,8 @@
 import {$,$$,esc,api,state,money,dialog,close,formAction,field,submit,toast,icon,top,empty,statusBadge,bookingDates,showReceipt,services,dateText} from './core.js'
 let tab='Reservations',find='',filter='All'
-const tabs=['Reservations','Housekeeping','Rates & inventory','Inbox','Reports']
+import {datePlus} from './core.js'
+const tabs=['Reservations','Room calendar','Housekeeping','Rates & inventory','Inbox','Reports']
+let week
 export async function desk(){
  const data=await api('desk')
  if(!['desk','bookings'].includes(state.route))return
@@ -68,12 +70,35 @@ export async function desk(){
    </tbody></table></div>`:empty('No matching reservations','<p>New reservations will appear here.</p>')
    $$('[data-manage]').forEach(btn=>btn.onclick=()=>manage(list[btn.dataset.manage]))
  }
+ function calendar(){
+   week ||= today
+   const dates=Array.from({length:7},(_,i)=>datePlus(week,i))
+   const stays=bookings.filter(b=>b.kind==='rooms' && ['Confirmed','Checked in'].includes(b.status))
+   const cell=(room,date)=>{
+     const stay=stays.findIndex(b=>b.units.split(', ').includes(room.label)&&b.arrival<=date&&date<b.departure)
+     if(stay<0)return `<td>${room.upkeep==='Maintenance'?'Maintenance':'—'}</td>`
+     const b=stays[stay]
+     return `<td><button class="block ${b.status==='Checked in'?'in-house':''}" data-stay="${stay}">${esc(b.guest)}<small>${b.ref}</small></button></td>`
+   }
+   work.innerHTML=`<div class="toolbar week"><button data-week="-7" class="round outline" aria-label="Previous week">${icon('chevron-left')}</button><b>${dateText(week,false)} – ${dateText(dates[6])}</b><button class="round outline" aria-label="Next week" data-week="7">${icon('chevron-right')}</button><button class="link" data-week="0">Today</button></div>
+   <div class="table"><table class="calendar"><thead><tr><th>Room</th>${dates.map(date=>`<th>${dateText(date,false)}</th>`).join('')}</tr></thead>
+   <tbody>${rooms.map(u=>`<tr><th>${esc(u.label)}</th>${dates.map(d=>cell(u,d)).join('')}</tr>`).join('')}</tbody></table></div>
+   <p class="legend"><span class="block">Confirmed</span><span class="block in-house">Checked in</span> Active reservations only</p>`
+   $$('[data-week]').forEach(btn=>btn.onclick=()=>{
+     const diff=Number(btn.dataset.week)
+     week=diff?datePlus(week,diff):today
+     calendar()
+   })
+   $$('[data-stay]').forEach(btn=>btn.onclick=()=>manage(stays[btn.dataset.stay]))
+ }
  function paint(){
    if(tab==='Reservations'){
      work.innerHTML=`<div class="toolbar"><input aria-label="Search reservations" placeholder="Guest, room or reference" value="${esc(find)}"><select aria-label="Filter reservations">${['All','Arrivals','Due out','Confirmed','Checked in','Completed','Cancelled'].map(s=>`<option ${s===filter?'selected':''}>${s}</option>`).join('')}</select></div><div id="records"></div>`
      $('.toolbar input').oninput=e=>{find=e.target.value;reservations()}
      $('.toolbar select').onchange=e=>{filter=e.target.value;reservations()}
      reservations()
+   }else if(tab==='Room calendar'){
+     calendar()
    }else if(tab==='Housekeeping'){
      work.innerHTML=`<div class="tiles">${rooms.map((u,i)=>`<article><h3>Room ${esc(u.label)}</h3><p>${esc(u.name)}</p>${occupied.includes(u.label)?'<span class="badge">Occupied</span>':`<select aria-label="Room ${esc(u.label)} status" data-unit="${i}">${['Ready','Cleaning','Maintenance'].map(v=>`<option ${u.upkeep===v?'selected':''}>${v}</option>`).join('')}</select>`}</article>`).join('')}</div>`
      $$('[data-unit]').forEach(el=>el.onchange=async()=>{

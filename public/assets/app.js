@@ -8,7 +8,8 @@ function header() {
  const name=state.user?.name.split(' ')[0]
  $('#nav').innerHTML=Object.entries(routes).map(([key,label])=>`<a href="#${key}" ${state.route===key?'aria-current="page"':''}>${label}</a>`).join('')+'<a class="mobile" href="#contact">Contact us</a>'
  $('#account').innerHTML=`<a class="my-link" aria-label="${isStaff()?'Front desk':'My bookings'}" href="#${isStaff()?'desk':'bookings'}">${icon(isStaff()?'layout-dashboard':'calendar-check',19)}<span>${isStaff()?'Front desk':'My bookings'}</span></a>
- <button class="primary sign" data-account>${icon('user-round',17)}<span>${esc(name||'Sign in')}</span></button>
+ <a href="#saved" aria-label="Saved favourites" class="favourites ${saved().length?'filled':''}">${icon('heart',19)}</a>
+ <button class="primary sign" data-account>${icon('user-round',17)}<span>${esc(isStaff()?'Staff':name||'Sign in')}</span></button>
  <button class="mobile round" aria-label="Open menu" aria-controls="nav" aria-expanded="false" data-menu>${icon('menu',23)}</button>`
 }
 function auth(newUser=false,after=null){
@@ -175,6 +176,7 @@ document.addEventListener('click',e=>{
    else set.delete(data.save)
    try{localStorage.setItem('aurea.saved',JSON.stringify([...set]))}catch{return toast('Enable browser storage to save favourites.')}
    target.setAttribute('aria-pressed',String(added))
+   $('.favourites')?.classList.toggle('filled',set.size>0)
    if(state.route==='saved')render()
    toast(added?'Saved to favourites on this device':'Removed from favourites')
  }

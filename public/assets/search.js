@@ -81,7 +81,7 @@ export function card(o,remaining){
  <button class="round save" data-save="${o.code}" aria-label="Save ${esc(o.name)}" aria-pressed="${saved().includes(o.code)}">${icon('heart',18)}</button>
  <div class="description"><h3><button data-details="${o.code}">${esc(o.name)}</button></h3>${amenities(o)}
  <div class="card-end"><span>${rate}</span><button class="link" data-details="${o.code}">View details ${icon('arrow-up-right',17)}</button></div>
- ${remaining?`<small class="stock">${remaining} available</small>`:''}</div></article>`
+ ${remaining?`<small class="stock">${remaining} available${o.kind==='rooms'?' · '+money(total(o,filters(o.kind)))+' total for your stay':''}</small>`:''}</div></article>`
 }
 export function saved(){
  try{return JSON.parse(localStorage.getItem('aurea.saved')||'[]')}catch{return []}
@@ -94,8 +94,15 @@ export async function results(kind) {
  try{
   const {available}=await api('availability',d)
   const list=ordered(kind).filter(o=>available[o.code])
-  view.innerHTML=list.length?`<div class="result-summary"><b>${count(list.length,'option')} available</b><span>${kind==='rooms'?count(nights(d),'night')+' · ':''}${guestText(d)}</span></div>
+  view.innerHTML=list.length?`<div class="result-summary"><b>${count(list.length,'option')} available</b><span>${kind==='rooms'?count(nights(d),'night')+' · ':''}${guestText(d)}</span>
+  <select aria-label="Sort options"><option value="default">Recommended</option><option value="low">Lowest price first</option><option value="high">Highest price first</option><option value="max">Most guests first</option></select></div>
   <div class="cards ${list.length===2?'two':''}">${list.map(o=>card(o,available[o.code])).join('')}</div>`:empty('No matches for this search','<p>Try another date, time or party size.</p>')
+  if(list.length)$('select',view).onchange=e=>{
+   const key=e.target.value
+   const options=[...list]
+   if(key!=='default')options.sort((a,b)=>key==='low'?a.rate-b.rate:key==='high'?b.rate-a.rate:b.capacity-a.capacity)
+   $('.cards',view).innerHTML=options.map(o=>card(o,available[o.code])).join('')
+  }
  }catch(e){view.innerHTML=empty('Unable to check availability',`<p>${esc(e.message)}</p>`,'info')}
 }
 export async function openOffer(code,auth){

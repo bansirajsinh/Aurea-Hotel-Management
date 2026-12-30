@@ -82,7 +82,9 @@
  .metrics>div{padding:15px}
  .metrics span{font-size:12px}
  .metrics strong{font-size:22px}
- .toolbar>*{width:50%}
+ .toolbar:not(.week)>*{width:50%}
+ .week{gap:8px;font-size:13px}
+ .week .round{width:32px;height:32px}
  .line{flex-wrap:wrap}
  .message .line{align-items:start;flex-direction:column}
 }
@@ -92,12 +94,13 @@
  .brand img{width:34px}
  .brand span{font-size:23px}
  .brand small{font-size:7px}
- .account{gap:13px}
+ .account{gap:12px}
+ .account .favourites{display:none}
  .sign{gap:5px;padding:10px 12px}
  .header .round{width:23px}
  .hero-body{min-height:466px;align-items:start;padding-top:65px}
  .hero .backdrops img{object-position:65% center}
- .backdrops:after{background:linear-gradient(90deg,#061d1f98,transparent),linear-gradient(0deg,#091f21a1,transparent 75%)}
+ .backdrops:after{background:linear-gradient(90deg,#061d1f9c,#061d1f54 62%,transparent),linear-gradient(0deg,#091f2199,transparent 75%)}
  .hero h1{margin:18px 0;font-size:clamp(58px,15.8vw,76px)}
  .hero p{max-width:285px;font-size:15px}
  .location{font-size:10px}
@@ -125,6 +128,7 @@
  .detail h2{font-size:32px}
  .intro h1{font-size:41px}
  .result-summary,.result-summary b{font-size:13px}
+ .result-summary select{width:100%}
  .result-summary{align-items:flex-start}
  .result-summary span{text-align:right}
  .save{top:12px;right:12px}
