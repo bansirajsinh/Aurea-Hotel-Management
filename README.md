@@ -1,2 +1,2 @@
-# Aurea---Hotel-Management
+# Aurea-Hotel-Management
 Auréa - Hotel management System
