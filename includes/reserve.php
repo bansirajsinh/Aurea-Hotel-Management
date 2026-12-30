@@ -105,7 +105,32 @@ function changeBooking(array $user): array {
         ensure($b && ($staff || (int)$b['user_id']===(int)$user['id']),'Booking not found.',404);
         $room=$b['kind']==='rooms';
         $today=date('Y-m-d');
-        if ($action==='cancel') {
+        if ($action==='reschedule') {
+            ensure($b['status']==='Confirmed' && !$b['paid_at'] && $b['arrival'] >= $today,
+                'Only upcoming, unpaid reservations can be moved.',409);
+            $arrival=serviceDate('arrival');
+            $length=$room ? (int)((strtotime($b['departure'])-strtotime($b['arrival']))/86400) : 1;
+            $departure=$room ? date('Y-m-d',strtotime("$arrival +$length days")) : $arrival;
+            $slot=$room ? 'night' : field('slot',12);
+            ensure($departure<=date('Y-m-d',strtotime('+400 days')),'Choose an earlier date.');
+            ensure(in_array($slot,TIMES[$b['kind']],true) && ($room ||
+                (strtotime($arrival.' '.$slot)>time() && strtotime($b['arrival'].' '.$b['slot'])>time())),
+                'Please select an upcoming time.');
+            $units=explode(', ',$b['units']);
+            $offer=one('SELECT active FROM au_offers WHERE code=? FOR UPDATE',[$b['offer']]);
+            ensure((bool)$offer['active'],'This listing is paused. Please contact the front desk.');
+            // Retain the assigned units and agreed price. A calendar conflict rolls back all changes.
+            query('DELETE FROM au_occupancy WHERE booking=?',[$ref]);
+            $params=[];
+            foreach ($units as $unit) {
+                for ($i=0;$i<$length;$i++) {
+                    array_push($params,$unit,date('Y-m-d',strtotime("$arrival +$i days")),$slot,$ref);
+                }
+            }
+            $values=implode(',',array_fill(0,count($params)/4,'(?,?,?,?)'));
+            query("INSERT INTO au_occupancy(unit,service_date,slot,booking) VALUES $values",$params);
+            query('UPDATE au_bookings SET arrival=?,departure=?,slot=? WHERE ref=?',[$arrival,$departure,$slot,$ref]);
+        } elseif ($action==='cancel') {
             ensure($b['status']==='Confirmed' && !$b['paid_at'],'Only unpaid, confirmed reservations can be cancelled.',409);
             ensure($staff || ($room ? $b['arrival'] >= $today : strtotime($b['arrival'].' '.$b['slot'])>time()),
                    'Please contact the front desk about this reservation.');

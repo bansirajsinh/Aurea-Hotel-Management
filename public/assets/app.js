@@ -1,6 +1,7 @@
 import {$,$$,icon,state,api,services,image,money,esc,ordered,dialog,close,formAction,submit,field,isStaff,empty,top,toast,bookingDates,statusBadge,showReceipt} from './core.js'
 import {finder,wireFinder,card,results,openOffer,saved} from './search.js'
 import {desk} from './desk.js'
+import {reschedule} from './core.js'
 
 const main=$('main')
 const routes={home:'Home',...Object.fromEntries(Object.entries(services).map(([key,v])=>[key,v[0]]))}
@@ -105,7 +106,8 @@ async function bookings(){
  <div class="meta">${statusBadge(b)} ${b.ref}</div><h3>${esc(b.name)}</h3><p>${bookingDates(b)} · ${b.guests} guest(s)</p>
  <strong>${money(b.amount)} ${b.paid_at?'· Paid':b.amount && b.status!=='Cancelled'?'· Pay at resort':''}</strong></div>
  <div class="stack"><button class="outline" data-receipt="${i}">${icon('printer')} ${b.paid_at?'Receipt':'Details'}</button>
- ${b.status==='Confirmed'&&!b.paid_at?`<button class="link danger" data-cancel="${i}">Cancel booking</button>`:''}</div></article>`).join('') || empty('No bookings yet','<a class="link" href="#rooms">Explore available rooms →</a>')}</div></section>`
+ ${b.status==='Confirmed'&&!b.paid_at&&b.arrival>=state.today?`<button class="outline" data-move="${i}">Change dates</button><button class="link danger" data-cancel="${i}">Cancel booking</button>`:''}</div></article>`).join('') || empty('No bookings yet','<a class="link" href="#rooms">Explore available rooms →</a>')}</div></section>`
+ $$('[data-move]').forEach(btn=>btn.onclick=()=>reschedule(bookings[btn.dataset.move],render))
  $$('[data-receipt]').forEach(btn=>btn.onclick=()=>showReceipt(bookings[btn.dataset.receipt]))
  $$('[data-cancel]').forEach(btn=>btn.onclick=()=>{
    const b=bookings[btn.dataset.cancel]

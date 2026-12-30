@@ -1,5 +1,6 @@
 import {$,$$,icon,state,services,datePlus,dateText,count,prettyTime,nights,total,image,details,api,money,esc,ordered,offer,dialog,close,formAction,submit,field,isStaff,empty} from './core.js'
 
+import {calendar} from './calendar.js'
 export function filters(kind){
  if(!state.filters[kind]) {
   state.filters[kind]={kind,arrival:kind==='rooms'?state.today:datePlus(state.today,1),departure:datePlus(state.today,2),quantity:1,
@@ -14,7 +15,7 @@ function control(title,symbol,display,input){
 }
 export function finder(kind){
  const d=filters(kind), room=kind==='rooms'
- const dateControl=(title,key,min)=>control(title,'calendar-days',dateText(d[key]),`<input type="date" aria-label="${title}" value="${d[key]}" min="${min}" max="${datePlus(state.today,key==='arrival'?370:400)}" required name="${key}">`)
+ const dateControl=(title,key)=>`<button class="control date-choice" type="button" aria-haspopup="dialog" data-date-field="${key}">${icon('calendar-days',23)}<span><small>${title}</small><b>${dateText(d[key])}</b></span>${icon('chevron-down',16)}</button>`
  const stepper=(title,key)=>`<div class="step"><b>${title}</b><button type="button" data-step="-1" data-key="${key}" aria-label="Fewer ${title}">${icon('minus',15)}</button><output data-value="${key}">${d[key]}</output><button type="button" data-step="1" data-key="${key}" aria-label="More ${title}">${icon('plus',15)}</button></div>`
  return `<form class="finder">
  ${dateControl(room?'Check-in':'Date','arrival',state.today)}
@@ -42,15 +43,20 @@ export function wireFinder(kind,run) {
      el.value=d[el.name]
      $('b',el.parentNode).textContent=el.type==='date'?dateText(el.value):prettyTime(el.value)
    }
-   if(f.departure) {
-     f.departure.min=datePlus(d.arrival,1)
-     f.departure.max=datePlus(d.arrival,30)
-   }
+   for(const el of $$('[data-date-field]',f)) $('b',el).textContent=dateText(d[el.dataset.dateField])
  }
  function dirty(){
    if(state.route==='home') return
    const results=$('#results')
    if(results)results.innerHTML=empty('Your search has changed','<p>Check availability to see updated options.</p>')
+ }
+ for(const btn of $$('[data-date-field]',f)) btn.onclick=()=>{
+   toggle(false)
+   calendar({arrival:d.arrival,departure:kind==='rooms'?d.departure:null,focus:btn.dataset.dateField,onApply:dates=>{
+     Object.assign(d,dates)
+     update()
+     if(state.route!=='home')run()
+   }})
  }
  f.addEventListener('change',e=>{
    const el=e.target

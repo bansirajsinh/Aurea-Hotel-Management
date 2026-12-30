@@ -53,6 +53,35 @@ export function toast(text) {
  toastTimer=setTimeout(()=>el.classList.remove('shown'),3500)
 }
 export const close = () => $('#modal').close()
+export function reschedule(b,refresh){
+ const room=b.kind==='rooms'
+ dialog(`<div class="pad"><span class="eyebrow">${b.ref}</span><h2 id="dialogTitle">Change dates</h2>
+ <p>${esc(b.name)} · ${bookingDates(b)}</p>
+ <p>Keep the same ${room?'room assignment and length of stay':'service and party size'} for ${money(b.amount)}. If the new dates are unavailable, your original booking stays in place.</p>
+ <form><input name="arrival" type="hidden" value="${b.arrival}"><button data-rebook class="outline wide" type="button">${icon('calendar-days')} ${dateText(b.arrival)}</button>
+ ${room?'<div class="summary" aria-live="polite"></div>':`<label class="field">New time<select name="slot">${state.times[b.kind].map(t=>`<option value="${t}" ${t===b.slot?'selected':''}>${prettyTime(t)}</option>`).join('')}</select></label>`}
+ ${submit('Save new dates')}</form></div>`)
+ const f=$('#modal form')
+ $('[data-rebook]',f).onclick=async()=>{
+   const {calendar}=await import('./calendar.js')
+   calendar({arrival:f.arrival.value,stayLength:room?nights(b):0,onApply:dates=>{
+     f.arrival.value=dates.arrival
+     $('[data-rebook]',f).innerHTML=icon('calendar-days')+' '+dateText(dates.arrival)
+     f.arrival.dispatchEvent(new Event('change'))
+   }})
+ }
+ if(room){
+   const update=()=>{$('.summary',f).textContent=f.arrival.value?'Check-out on '+dateText(datePlus(f.arrival.value,nights(b))):'Select a date'}
+   f.arrival.onchange=update
+   update()
+ }
+ formAction(f,async fields=>{
+   await api('change',{...fields,action:'reschedule',ref:b.ref})
+   close()
+   toast('Reservation updated')
+   await refresh()
+ })
+}
 export function dialog(html,cls='') {
  const el=$('#modal')
  el.className=cls

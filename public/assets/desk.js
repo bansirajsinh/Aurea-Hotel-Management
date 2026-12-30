@@ -1,6 +1,6 @@
 import {$,$$,esc,api,state,money,dialog,close,formAction,field,submit,toast,icon,top,empty,statusBadge,bookingDates,showReceipt,services,dateText} from './core.js'
 let tab='Reservations',find='',filter='All'
-import {datePlus} from './core.js'
+import {datePlus,reschedule} from './core.js'
 const tabs=['Reservations','Room calendar','Housekeeping','Rates & inventory','Inbox','Reports']
 let week
 export async function desk(){
@@ -52,11 +52,12 @@ export async function desk(){
    ${(stay||!room&&active)?button('complete',room?'Check out':'Complete','primary'):''}
    ${(active||stay)&&b.amount&&!b.paid_at?button('pay','Record payment'):''}
    <button class="outline" data-slip>${icon('printer')} Print</button>
-   ${active&&!b.paid_at?button('cancel','Cancel booking','link danger'):''}
+   ${active&&!b.paid_at?button('reschedule','Change dates')+button('cancel','Cancel booking','link danger'):''}
    </div></div>`)
    $('[data-slip]').onclick=()=>showReceipt(b)
    $$('[data-change]').forEach(btn=>btn.onclick=()=>{
      const action=btn.dataset.change
+     if(action==='reschedule')return reschedule(b,refresh)
      const payment=action==='pay'
      confirm(btn.textContent+'?',esc(b.guest)+' · '+esc(b.ref)+' · '+money(b.amount)+(payment?'. Only record funds already received. This does not charge a card.':''),
      'change',{ref:b.ref,action},payment?'<label class="field">Payment method<select name="method"><option>Cash</option><option>UPI</option><option>Card</option></select></label>':'')
@@ -76,13 +77,13 @@ export async function desk(){
    const stays=bookings.filter(b=>b.kind==='rooms' && ['Confirmed','Checked in'].includes(b.status))
    const cell=(room,date)=>{
      const stay=stays.findIndex(b=>b.units.split(', ').includes(room.label)&&b.arrival<=date&&date<b.departure)
-     if(stay<0)return `<td>${room.upkeep==='Maintenance'?'Maintenance':'—'}</td>`
+     if(stay<0)return `<td class="${date===today?'current-day':''}">${room.upkeep==='Maintenance'?'<span class="offline">Service</span>':'<span class="free" title="No reservation">·</span>'}</td>`
      const b=stays[stay]
      return `<td><button class="block ${b.status==='Checked in'?'in-house':''}" data-stay="${stay}">${esc(b.guest)}<small>${b.ref}</small></button></td>`
    }
    work.innerHTML=`<div class="toolbar week"><button data-week="-7" class="round outline" aria-label="Previous week">${icon('chevron-left')}</button><b>${dateText(week,false)} – ${dateText(dates[6])}</b><button class="round outline" aria-label="Next week" data-week="7">${icon('chevron-right')}</button><button class="link" data-week="0">Today</button></div>
-   <div class="table"><table class="calendar"><thead><tr><th>Room</th>${dates.map(date=>`<th>${dateText(date,false)}</th>`).join('')}</tr></thead>
-   <tbody>${rooms.map(u=>`<tr><th>${esc(u.label)}</th>${dates.map(d=>cell(u,d)).join('')}</tr>`).join('')}</tbody></table></div>
+   <div class="table"><table class="calendar"><thead><tr><th>Room</th>${dates.map(date=>`<th class="${date===today?'current-day':''}"><small>${new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'})}</small>${dateText(date,false)}</th>`).join('')}</tr></thead>
+   <tbody>${rooms.map(u=>`<tr><th>${esc(u.label)}<small>${esc(u.name)}</small></th>${dates.map(d=>cell(u,d)).join('')}</tr>`).join('')}</tbody></table></div>
    <p class="legend"><span class="block">Confirmed</span><span class="block in-house">Checked in</span> Active reservations only</p>`
    $$('[data-week]').forEach(btn=>btn.onclick=()=>{
      const diff=Number(btn.dataset.week)
