@@ -1,0 +1,10 @@
+.tools/
+.vercel/
+.env*
+!.env.example
+.local/
+*.log
+*.zip
+
+.vercel
+.env*
