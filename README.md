@@ -23,4 +23,6 @@ Deploy the repository from its root with Vercel using vercel.json. The static si
 
 ## Credits
 
-Original Hotel Management project by Priyansh Kotecha, Aayush Trivedi and Bansirajsinh Gohil. Auréa uses locally hosted DM Sans and EB Garamond fonts, Lucide icons and generated resort imagery. License files accompany the assets.
+Made with love by BANSIRAJSINH
+
+Auréa uses locally hosted DM Sans and EB Garamond fonts, Lucide icons and generated resort imagery. License files accompany the assets.
